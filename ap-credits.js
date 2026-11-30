@@ -34,6 +34,7 @@ function loadApExams() {
 function storeApExams(saved) {
   try {
     localStorage.setItem(apStorageKey, JSON.stringify(saved));
+    saveToAccount();
     return true;
   } catch {
     return false;

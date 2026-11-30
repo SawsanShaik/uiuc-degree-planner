@@ -24,6 +24,7 @@ function loadSavedPlans() {
 function storeSavedPlans(saved) {
   try {
     localStorage.setItem(planStorageKey, JSON.stringify(saved));
+    saveToAccount();
     return true;
   } catch {
     return false;

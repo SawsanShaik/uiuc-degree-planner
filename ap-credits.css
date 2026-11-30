@@ -25,3 +25,7 @@
 .hint {
   font-style: italic;
 }
+
+.account-area {
+  float: right;
+}

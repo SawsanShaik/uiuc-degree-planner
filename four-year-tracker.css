@@ -292,3 +292,7 @@ ul {
   margin-bottom: 4px;
   font-size: 0.9em;
 }
+
+.account-area {
+  float: right;
+}
