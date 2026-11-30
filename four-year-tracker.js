@@ -43,6 +43,9 @@ function planHasCourse(courseId) {
 function unmetPrerequisites(courseId, semester) {
   const placements = currentPlan().placements;
   return prerequisitesByCourse[courseId].filter((rule) => !rule.courseIds.some((otherId) => {
+    if (apCourseIds().includes(otherId)) {
+      return true; // Earned by AP credit, before every semester.
+    }
     const otherSemester = placements[otherId];
     return Number.isInteger(otherSemester) &&
       (otherSemester < semester || (rule.sameSemester && otherSemester === semester));
@@ -147,6 +150,54 @@ function hoursExplanation(course) {
   }
   return `${hours}, depending on the section you register for: each section lists its own hours in ` +
     "that term's Class Schedule. Ask your advisor which fits your plan.";
+}
+
+// The student's AP exams, as saved on the AP Credits page (null if never entered), read when the
+// page opens or is shown again.
+let savedAp = loadApExams();
+
+// Every course the AP exams earn, as [course, hours] pairs, each course once.
+function apCourses() {
+  const earned = new Map();
+  for (const exam of savedAp?.exams ?? []) {
+    for (const [courseId, hours] of apCredit(exam)) {
+      earned.set(courseId, (earned.get(courseId) ?? 0) + hours);
+    }
+  }
+  return [...earned];
+}
+
+function apCourseIds() {
+  return apCourses().map(([courseId]) => courseId);
+}
+
+// Fills the AP credit column: one line per course earned, its total hours, or what to do when
+// there are none: add exams on the AP Credits page, or "No AP credit" if the student took none.
+function showApCredit() {
+  apList.textContent = "";
+  const earned = apCourses();
+  for (const [courseId, hours] of earned) {
+    const item = document.createElement("li");
+    item.className = "ap-course";
+    item.dataset.apCourseId = courseId;
+    const title = courses.find((course) => course.id === courseId)?.title;
+    item.textContent = `${courseId} · ${describeHours(hours)}${title ? ` (${title})` : ""}`;
+    apList.appendChild(item);
+  }
+  apHours.textContent = describeHours(earned.reduce((total, [, hours]) => total + hours, 0));
+  if (earned.length === 0) {
+    const hint = document.createElement("li");
+    hint.className = "hint";
+    if (savedAp?.tookNone) {
+      hint.textContent = "No AP credit.";
+    } else {
+      const link = document.createElement("a");
+      link.href = "ap-credits.html";
+      link.textContent = "Add your AP exams";
+      hint.append(link, " to count their credit here.");
+    }
+    apList.appendChild(hint);
+  }
 }
 
 function makeHint(text) {
@@ -332,6 +383,18 @@ function makeDropZone(area, destination) {
 }
 
 const semestersArea = document.getElementById("semesters");
+// The AP credit column, left of Year 1 Fall: the courses the student's AP exams earn (from the
+// AP Credits page). They count as taken before every semester. Filled by showApCredit.
+const apBox = document.createElement("section");
+apBox.className = "semester ap-credit-box";
+const apHeading = document.createElement("h2");
+apHeading.textContent = "AP Credit";
+const apHours = document.createElement("p");
+apHours.className = "semester-hours";
+const apList = document.createElement("ul");
+apBox.append(apHeading, apHours, apList);
+semestersArea.appendChild(apBox);
+
 const semesterBoxes = semesterNames.map((name, index) => {
   const box = document.createElement("section");
   box.className = "semester";
@@ -697,7 +760,17 @@ function showPlan() {
   }
   bankEmptyHint.hidden = Object.values(bankColumns).some((column) => !column.hidden);
   showAddCoursesDialog();
+  showApCredit();
 }
+
+// Coming back to this page with the browser's Back button can show a copy kept from before the
+// AP Credits page changed the scores, so read them again and redraw.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    savedAp = loadApExams();
+    showPlan();
+  }
+});
 
 // Opening the page: tidy up whatever was saved, then open the last plan used,
 // or start a first plan if there are none.

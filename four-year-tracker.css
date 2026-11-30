@@ -24,7 +24,7 @@ ul {
 
 .semesters {
   display: grid;
-  grid-template-columns: repeat(8, minmax(140px, 1fr));
+  grid-template-columns: repeat(9, minmax(140px, 1fr));
   gap: 8px;
   overflow-x: auto;
   margin-bottom: 16px;
@@ -280,4 +280,15 @@ ul {
 
 .hours-info-box[hidden] {
   display: none;
+}
+
+.ap-credit-box {
+  background: #f3f6fb;
+}
+
+.ap-course {
+  border: 1px solid #999;
+  padding: 4px;
+  margin-bottom: 4px;
+  font-size: 0.9em;
 }

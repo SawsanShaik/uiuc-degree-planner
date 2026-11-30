@@ -1,0 +1,27 @@
+.ap-exam-list {
+  padding: 0;
+  list-style: none;
+}
+
+.ap-exam {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.ap-exam-name {
+  min-width: 16em;
+  font-weight: bold;
+}
+
+.ap-credit {
+  flex: 1;
+}
+
+.ap-status,
+.hint {
+  font-style: italic;
+}

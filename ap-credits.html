@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AP Credits - UIUC Degree Planner</title>
+    <link rel="stylesheet" href="ap-credits.css">
   </head>
   <body>
     <nav>
@@ -12,5 +14,30 @@
       <a href="import-resume.html">Import Resume</a>
     </nav>
     <h1>AP Credits</h1>
+    <p>
+      Add each AP exam you took and your score. The 4-Year Tracker counts the courses they earn as
+      already taken, before Year 1 Fall, in every plan.
+    </p>
+    <p id="took-none-line">
+      Didn't take any?
+      <button type="button" id="took-no-ap-exams">I didn't take any AP exams</button>
+    </p>
+    <ul id="ap-exam-list" class="ap-exam-list"></ul>
+    <p>
+      <label for="ap-exam-picker">Add an AP exam:</label>
+      <select id="ap-exam-picker"></select>
+      <label for="ap-score-picker">Score:</label>
+      <select id="ap-score-picker" disabled></select>
+      <button type="button" id="add-ap-exam">+ Add</button>
+      <span id="ap-status" class="ap-status" aria-live="polite"></span>
+    </p>
+    <p class="hint">
+      Credit follows UIUC's
+      <a href="https://citl.illinois.edu/advanced-placement-ap-credit-2025">2025-2026 AP credit table</a>
+      (Grainger rules for Calculus). Your official credit is on your DARS report.
+    </p>
+    <script src="ap-exams.js"></script>
+    <script src="ap-credits.js"></script>
+    <script src="ap-credits-page.js"></script>
   </body>
 </html>
