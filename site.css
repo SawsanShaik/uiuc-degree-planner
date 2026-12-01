@@ -1,0 +1,57 @@
+/* The look every page shares: the navy Illinois nav bar. Each page's own stylesheet adds the rest. */
+:root {
+  --illinois-navy: #13294b;
+  --illinois-orange: #ff5f05;
+}
+
+body {
+  margin: 0;
+  padding: 0 16px 16px;
+  background: white;
+  color: #1a1a1a;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin: 0 -16px 16px;
+  padding: 12px 16px;
+  background: var(--illinois-navy);
+  color: white;
+}
+
+.site-name {
+  color: var(--illinois-orange);
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+nav a:hover {
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+}
+
+nav a[aria-current="page"] {
+  border-bottom-color: var(--illinois-orange);
+}
+
+.account-area {
+  margin-left: auto;
+}
+
+.account-area button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 5px;
+  background: var(--illinois-orange);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}

@@ -221,6 +221,7 @@ function makeCourseItem(course) {
   if (course.maxCreditHours !== course.creditHours) {
     item.append(makeHoursInfoButton(course));
   }
+  item.append(makeDifficultyBadge(course));
   item.addEventListener("dragstart", (event) => {
     event.dataTransfer.setData("text/plain", course.id);
   });
@@ -271,6 +272,165 @@ function makeRemoveButton(course) {
     bankStatus.textContent = `Removed ${course.id} from this plan.`;
   });
   return button;
+}
+
+// The pill at the bottom of every card with the course's 1-10 difficulty (from grades.js): green
+// for 1-3, amber for 4-7, red for 8-10, grey for a course with no grades since gradesFromYear.
+function makeDifficultyBadge(course) {
+  const difficulty = grades[course.id]?.difficulty ?? null;
+  const badge = document.createElement("button");
+  badge.type = "button";
+  badge.className = "difficulty-badge";
+  if (difficulty === null) {
+    badge.textContent = "No grade data";
+    badge.classList.add("no-data");
+  } else {
+    badge.textContent = `Difficulty ${difficulty}/10`;
+    badge.classList.add(difficulty <= 3 ? "easier" : difficulty <= 7 ? "medium" : "harder");
+  }
+  badge.setAttribute("aria-label", `${badge.textContent}: show ${course.id} grades`);
+  badge.setAttribute("aria-controls", "grades-box");
+  badge.setAttribute("aria-expanded", "false");
+  badge.addEventListener("click", (event) => {
+    event.stopPropagation(); // Otherwise the card would turn red with its trash can.
+    if (openGradesBadge === badge) {
+      closeGradesBox();
+    } else {
+      openGradesBox(badge, course);
+    }
+  });
+  return badge;
+}
+
+// An instructor or course with fewer students than this gets "may not be reliable".
+const fewestReliableStudents = 100;
+const pastInstructorsShown = 3;
+
+// "2024-sp" -> "Spring 2024".
+const termSeasons = { sp: "Spring", su: "Summer", fa: "Fall", wi: "Winter" };
+function describeTerm(term) {
+  const [year, season] = term.split("-");
+  return `${termSeasons[season]} ${year}`;
+}
+
+function addLine(parent, text, className) {
+  const line = document.createElement("p");
+  line.textContent = text;
+  if (className) {
+    line.className = className;
+  }
+  parent.appendChild(line);
+  return line;
+}
+
+// One instructor: "Pascaleff, James: 10/10 · 2.81 avg GPA · 909 students", then (when they apply)
+// "Older data: taught it 2016-2018" and "Few students, may not be reliable" underneath.
+// showLastTerm adds " · last Spring 2024", for past instructors.
+function addInstructor(parent, summary, showLastTerm) {
+  const item = document.createElement("li");
+  const rating = summary.difficulty === null ? "" : `${summary.difficulty}/10 · `;
+  const lastTerm = showLastTerm ? ` · last ${describeTerm(summary.lastTerm)}` : "";
+  addLine(item, `${summary.name}: ${rating}${summary.averageGpa} avg GPA · ${summary.students.toLocaleString()} students${lastTerm}`);
+  if (summary.older) {
+    addLine(item, `Older data: taught it ${summary.firstTerm.slice(0, 4)}–${summary.lastTerm.slice(0, 4)}`, "grades-older");
+  }
+  if (summary.students < fewestReliableStudents) {
+    addLine(item, "Few students, may not be reliable", "grades-warning");
+  }
+  parent.appendChild(item);
+}
+
+// Fills the grades box for a course: its difficulty and grades overall, everyone teaching it next
+// term (all of them, the box scrolls), and past instructors (the top few, with "Show all").
+function fillGradesBox(course, showAllPast) {
+  gradesBox.textContent = "";
+  const courseGrades = grades[course.id];
+  const heading = document.createElement("h3");
+  heading.textContent = `${course.id} · ${course.title}`;
+  gradesBox.appendChild(heading);
+  if (!courseGrades || courseGrades.students === 0) {
+    addLine(gradesBox, `No grades since ${gradesFromYear} for this course.`, "hint");
+  } else {
+    addLine(gradesBox, `Difficulty ${courseGrades.difficulty}/10 · ${Math.round(courseGrades.aShare * 100)}% A's · ` +
+      `${courseGrades.averageGpa} avg GPA · ${courseGrades.students.toLocaleString()} students since ${gradesFromYear}`);
+    if (courseGrades.students < fewestReliableStudents) {
+      addLine(gradesBox, "Few students, may not be reliable", "grades-warning");
+    }
+  }
+  if (!courseGrades) {
+    return;
+  }
+
+  const nextTermHeading = document.createElement("h4");
+  nextTermHeading.textContent = `Teaching ${nextTermName}`;
+  gradesBox.appendChild(nextTermHeading);
+  const nextTerm = courseGrades.nextTerm;
+  if (!nextTerm.offered) {
+    addLine(gradesBox, `Not offered in ${nextTermName}.`, "hint");
+  } else if (nextTerm.instructors.length === 0) {
+    addLine(gradesBox, "Instructors not announced yet.", "hint");
+  } else {
+    const list = document.createElement("ul");
+    for (const instructor of nextTerm.instructors) {
+      if (instructor.grades) {
+        addInstructor(list, instructor.grades, false);
+      } else {
+        const item = document.createElement("li");
+        addLine(item, `${instructor.name}: new to this course, no grades yet`);
+        list.appendChild(item);
+      }
+    }
+    gradesBox.appendChild(list);
+  }
+
+  if (courseGrades.instructors.length > 0) {
+    const pastHeading = document.createElement("h4");
+    pastHeading.textContent = `Past instructors since ${gradesFromYear}`;
+    gradesBox.appendChild(pastHeading);
+    const list = document.createElement("ul");
+    const shown = showAllPast ? courseGrades.instructors : courseGrades.instructors.slice(0, pastInstructorsShown);
+    for (const instructor of shown) {
+      addInstructor(list, instructor, true);
+    }
+    gradesBox.appendChild(list);
+    if (shown.length < courseGrades.instructors.length) {
+      const showAll = document.createElement("button");
+      showAll.type = "button";
+      showAll.className = "show-all-instructors";
+      showAll.textContent = `Show all ${courseGrades.instructors.length} instructors`;
+      showAll.addEventListener("click", (event) => {
+        event.stopPropagation(); // The button is gone after the redraw, so the page would think the click was outside.
+        fillGradesBox(course, true);
+      });
+      gradesBox.appendChild(showAll);
+    }
+  }
+  addLine(gradesBox, "Average GPA is a hint, not a ranking. Averages include honors and online sections. " +
+    "Grades: UIUC's public grade dataset.", "grades-note");
+}
+
+function openGradesBox(badge, course) {
+  closeGradesBox();
+  closeHoursInfo();
+  fillGradesBox(course, false);
+  gradesBox.hidden = false;
+  const page = document.documentElement;
+  const { left, top } = placeInfoBox(badge.getBoundingClientRect(),
+    gradesBox.offsetWidth, gradesBox.offsetHeight, page.clientWidth, page.clientHeight);
+  // placeInfoBox measures from the window's corner; the box is placed on the page, so add how far
+  // the page is scrolled. Then it moves with the page and stays beside its course.
+  gradesBox.style.left = left + window.scrollX + "px";
+  gradesBox.style.top = top + window.scrollY + "px";
+  badge.setAttribute("aria-expanded", "true");
+  openGradesBadge = badge;
+}
+
+function closeGradesBox() {
+  gradesBox.hidden = true;
+  if (openGradesBadge) {
+    openGradesBadge.setAttribute("aria-expanded", "false");
+    openGradesBadge = null;
+  }
 }
 
 // The small "i" in the top-right corner of a card whose hours vary. Clicking it opens the
@@ -403,11 +563,13 @@ const semesterBoxes = semesterNames.map((name, index) => {
   heading.textContent = name;
   const hours = document.createElement("p");
   hours.className = "semester-hours";
+  const difficulty = document.createElement("p");
+  difficulty.className = "semester-difficulty";
   const list = document.createElement("ul");
-  box.append(heading, hours, list);
+  box.append(heading, hours, difficulty, list);
   semestersArea.appendChild(box);
   makeDropZone(box, index);
-  return { hours, list };
+  return { hours, difficulty, list };
 });
 
 makeDropZone(document.getElementById("course-bank"), "bank");
@@ -599,6 +761,15 @@ hoursInfoBox.hidden = true;
 document.body.appendChild(hoursInfoBox);
 let openHoursInfoButton = null;
 
+// One grades box, shared by every difficulty badge, drawn on top of the page and moving with it,
+// so scrolling the page keeps it beside its course. It scrolls inside when a course has many instructors.
+const gradesBox = document.createElement("div");
+gradesBox.id = "grades-box";
+gradesBox.className = "grades-box";
+gradesBox.hidden = true;
+document.body.appendChild(gradesBox);
+let openGradesBadge = null;
+
 // The box closes when the student clicks anywhere else, presses Esc, scrolls (the page or
 // a column, so it never floats away from its card), or resizes the window.
 // A red card goes back to normal the same way, on a click anywhere else or Esc.
@@ -606,12 +777,19 @@ document.addEventListener("click", (event) => {
   if (!hoursInfoBox.contains(event.target)) {
     closeHoursInfo();
   }
+  if (!gradesBox.contains(event.target)) {
+    closeGradesBox();
+  }
   if (cardInRemoveMode && !cardInRemoveMode.contains(event.target)) {
     leaveRemoveMode();
   }
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && openHoursInfoButton) {
+  if (event.key === "Escape" && openGradesBadge) {
+    const badge = openGradesBadge;
+    closeGradesBox();
+    badge.focus();
+  } else if (event.key === "Escape" && openHoursInfoButton) {
     const button = openHoursInfoButton;
     closeHoursInfo();
     button.focus();
@@ -621,8 +799,18 @@ document.addEventListener("keydown", (event) => {
     card.focus();
   }
 });
-document.addEventListener("scroll", closeHoursInfo, true);
-window.addEventListener("resize", closeHoursInfo);
+// The grades box stays open while the page scrolls (it moves with the page) and while scrolling inside it,
+// but closes when a column scrolls on its own (like CS Tech Electives), which slides its card away.
+document.addEventListener("scroll", (event) => {
+  closeHoursInfo();
+  if (event.target !== document && !gradesBox.contains(event.target)) {
+    closeGradesBox();
+  }
+}, true);
+window.addEventListener("resize", () => {
+  closeHoursInfo();
+  closeGradesBox();
+});
 
 const planPicker = document.getElementById("plan-picker");
 const saveStatus = document.getElementById("save-status");
@@ -716,13 +904,39 @@ planPicker.addEventListener("change", () => {
   showPlan();
 });
 
+// A semester's 1-10 difficulty from its points (each rated course's difficulty times its hours,
+// added up), by where they fall among the majors' sample semesters: 10 is as heavy as the heaviest
+// tenth of them, 1 as light as the lightest tenth. null for a semester with no rated courses.
+function semesterDifficulty(points) {
+  if (points === 0) {
+    return null;
+  }
+  const heavier = sampleSemesterPoints.filter((samplePoints) => samplePoints > points).length;
+  return Math.max(1, 10 - Math.floor((heavier / sampleSemesterPoints.length) * 10));
+}
+
+// The pill under a semester's navy strip: "Semester 7/10", colored like the course badges,
+// with the points behind it in its tooltip. Hidden when the semester has no rated courses.
+function showSemesterDifficulty(pill, points) {
+  const difficulty = semesterDifficulty(points);
+  pill.hidden = difficulty === null;
+  pill.classList.remove("easier", "medium", "harder");
+  if (difficulty !== null) {
+    pill.textContent = `Semester ${difficulty}/10`;
+    pill.classList.add(difficulty <= 3 ? "easier" : difficulty <= 7 ? "medium" : "harder");
+    pill.title = `${points} difficulty points (each course's difficulty times its hours, added up)`;
+  }
+}
+
 // Redraws the bank, every semester, and the search results from the open plan.
 function showPlan() {
   closeHoursInfo();
+  closeGradesBox(); // Its badge is about to be redrawn.
   cardInRemoveMode = null; // Its card is about to be redrawn.
   bankStatus.textContent = "";
   const placements = currentPlan().placements;
   const semesterHours = semesterNames.map(() => ({ min: 0, max: 0 }));
+  const semesterPoints = semesterNames.map(() => 0);
   for (const box of semesterBoxes) {
     box.list.textContent = "";
   }
@@ -740,11 +954,13 @@ function showPlan() {
       semesterBoxes[semester].list.appendChild(card);
       semesterHours[semester].min += course.creditHours;
       semesterHours[semester].max += course.maxCreditHours;
+      semesterPoints[semester] += (grades[course.id]?.difficulty ?? 0) * course.creditHours;
     }
   }
 
   semesterBoxes.forEach((box, index) => {
     box.hours.textContent = describeHours(semesterHours[index].min, semesterHours[index].max);
+    showSemesterDifficulty(box.difficulty, semesterPoints[index]);
     if (box.list.children.length === 0) {
       box.list.appendChild(makeHint("Drop courses here"));
     }
