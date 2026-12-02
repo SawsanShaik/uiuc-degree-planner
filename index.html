@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Main Page - UIUC Degree Planner</title>
+    <title>UIUC Planner</title>
     <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="main-page.css">
   </head>
   <body>
     <nav>
@@ -12,8 +13,18 @@
       <a href="index.html" aria-current="page">Main Page</a>
       <a href="four-year-tracker.html">4-Year Tracker</a>
       <a href="ap-credits.html">AP Credits</a>
-      <a href="import-resume.html">Import Resume</a>
     </nav>
-    <h1>Main Page</h1>
+    <main class="welcome">
+      <h1>UIUC Planner</h1>
+      <p class="welcome-sentence">Plan all four years at UIUC: every course, every semester, before you register.</p>
+      <a class="start-planning" href="four-year-tracker.html">Start planning</a>
+      <p><a href="ap-credits.html">Add your AP credit</a></p>
+    </main>
+    <footer class="credit">Made by Sawsan Shaik for CS 124, Fall 2026</footer>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="accounts.js"></script>
   </body>
 </html>

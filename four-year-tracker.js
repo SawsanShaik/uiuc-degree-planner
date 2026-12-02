@@ -865,6 +865,39 @@ function hidePlanNameForm() {
   planNameForm.hidden = true;
 }
 
+// "Clear semesters": every course in a semester goes back to the Course Bank (none are deleted),
+// with an Undo that puts each one back where it was.
+const clearStatus = document.getElementById("clear-status");
+document.getElementById("clear-semesters").addEventListener("click", () => {
+  const plan = currentPlan();
+  const where = Object.entries(plan.placements).filter(([, semester]) => semester !== "bank");
+  if (where.length === 0) {
+    clearStatus.textContent = "The semesters are already empty.";
+    return;
+  }
+  for (const [courseId] of where) {
+    plan.placements[courseId] = "bank";
+  }
+  saveCurrentPlan();
+  showPlan();
+  clearStatus.textContent = `Moved ${where.length} ${where.length === 1 ? "course" : "courses"} back to the Course Bank. `;
+  const undo = document.createElement("button");
+  undo.type = "button";
+  undo.textContent = "Undo";
+  undo.addEventListener("click", () => {
+    // Only courses still in the plan's bank go back (one removed or moved since stays where it is).
+    for (const [courseId, semester] of where) {
+      if (plan.placements[courseId] === "bank") {
+        plan.placements[courseId] = semester;
+      }
+    }
+    saveCurrentPlan();
+    showPlan();
+    clearStatus.textContent = "Put the courses back in their semesters.";
+  });
+  clearStatus.appendChild(undo);
+});
+
 document.getElementById("new-plan").addEventListener("click", () => showPlanNameForm(false));
 document.getElementById("rename-plan").addEventListener("click", () => showPlanNameForm(true));
 document.getElementById("cancel-plan-name").addEventListener("click", hidePlanNameForm);
@@ -898,6 +931,7 @@ majorPicker.addEventListener("change", () => {
 });
 
 planPicker.addEventListener("change", () => {
+  clearStatus.textContent = ""; // Its Undo belongs to the plan being left.
   savedPlans.currentPlanId = Number(planPicker.value);
   hidePlanNameForm();
   savePlans();

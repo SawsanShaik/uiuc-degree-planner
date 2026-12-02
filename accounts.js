@@ -7,9 +7,14 @@
 const signInArea = document.createElement("span");
 signInArea.className = "account-area";
 document.querySelector("nav").appendChild(signInArea);
-const accountStatusText = document.createElement("span");
+// Routine news ("Saved to your account.") goes in the account menu; problems ("Couldn't save…") show
+// right in the nav bar, where they can't be missed.
+const accountStatusText = document.createElement("p");
 accountStatusText.className = "account-status";
 accountStatusText.setAttribute("aria-live", "polite");
+const accountProblemText = document.createElement("span");
+accountProblemText.className = "account-problem";
+accountProblemText.setAttribute("aria-live", "polite");
 
 // The account document's fields, and the localStorage keys they copy.
 const accountFields = { plans: "uiucDegreePlanner.plans", apExams: "uiucDegreePlanner.apExams" };
@@ -30,6 +35,12 @@ const signInProblems = {
 
 function accountStatus(message) {
   accountStatusText.textContent = message;
+  accountProblemText.textContent = "";
+}
+
+function accountProblem(message) {
+  accountProblemText.textContent = message;
+  accountStatusText.textContent = "";
 }
 
 function accountDocument(user) {
@@ -65,7 +76,7 @@ function saveToAccount() {
   }
   accountDocument(syncedUser).set(browserData())
     .then(() => accountStatus("Saved to your account."))
-    .catch(() => accountStatus("Couldn't save to your account. Your changes are still saved in this browser."));
+    .catch(() => accountProblem("Couldn't save to your account. Your changes are still saved in this browser."));
 }
 
 async function loadAccount(user) {
@@ -82,32 +93,80 @@ async function loadAccount(user) {
       accountStatus("Your plans are saved to your account.");
     }
   } catch {
-    accountStatus("Couldn't load your account. Changes are only saved in this browser for now.");
+    accountProblem("Couldn't load your account. Changes are only saved in this browser for now.");
   }
 }
 
-// "Signed in as Sawsan [Sign out]", or a "Sign in with Google" button.
+// The menu the initial circle opens, or null when signed out.
+let accountMenu = null;
+
+// Signed out: a short "Sign in" button. Signed in: a circle with the person's initial, which opens a
+// small menu with their name, how saving is going, and Sign out.
 function showAccount(user) {
   signInArea.textContent = "";
+  accountMenu = null;
   const button = document.createElement("button");
   button.type = "button";
-  if (user) {
-    signInArea.append(`Signed in as ${user.displayName ?? user.email} `);
-    button.textContent = "Sign out";
-    button.addEventListener("click", () => auth.signOut());
-  } else {
-    button.textContent = "Sign in with Google";
+  if (!user) {
+    button.className = "sign-in";
+    button.textContent = "Sign in";
+    button.setAttribute("aria-label", "Sign in with Google");
     button.addEventListener("click", signIn);
+    signInArea.append(accountProblemText, button);
+    return;
   }
-  signInArea.append(button, " ", accountStatusText);
+  const name = user.displayName ?? user.email;
+  button.className = "account-initial";
+  button.textContent = name.trim().charAt(0).toUpperCase();
+  button.setAttribute("aria-label", `Account: ${name}`);
+  button.setAttribute("aria-controls", "account-menu");
+  button.setAttribute("aria-expanded", "false");
+
+  accountMenu = document.createElement("div");
+  accountMenu.id = "account-menu";
+  accountMenu.className = "account-menu";
+  accountMenu.hidden = true;
+  const signedInAs = document.createElement("p");
+  signedInAs.textContent = `Signed in as ${name}`;
+  const signOut = document.createElement("button");
+  signOut.type = "button";
+  signOut.textContent = "Sign out";
+  signOut.addEventListener("click", () => auth.signOut());
+  accountMenu.append(signedInAs, accountStatusText, signOut);
+
+  button.addEventListener("click", (event) => {
+    event.stopPropagation(); // Otherwise the page's "clicked somewhere else" listener would close it right away.
+    setAccountMenuOpen(accountMenu.hidden);
+  });
+  signInArea.append(accountProblemText, button, accountMenu);
 }
+
+function setAccountMenuOpen(open) {
+  if (!accountMenu) {
+    return;
+  }
+  accountMenu.hidden = !open;
+  signInArea.querySelector(".account-initial").setAttribute("aria-expanded", String(open));
+}
+
+// The menu closes on a click anywhere outside it, or Esc.
+document.addEventListener("click", (event) => {
+  if (accountMenu && !accountMenu.contains(event.target)) {
+    setAccountMenuOpen(false);
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    setAccountMenuOpen(false);
+  }
+});
 
 async function signIn() {
   try {
     await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
   } catch (error) {
     if (error.code !== "auth/popup-closed-by-user" && error.code !== "auth/cancelled-popup-request") {
-      accountStatus(signInProblems[error.code] ?? `Couldn't sign in (${error.code}).`);
+      accountProblem(signInProblems[error.code] ?? `Couldn't sign in (${error.code}).`);
     }
   }
 }

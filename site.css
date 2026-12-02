@@ -42,16 +42,76 @@ nav a[aria-current="page"] {
   border-bottom-color: var(--illinois-orange);
 }
 
+/* The account corner: "Sign in", or the initial circle and its menu. "relative" lets the menu
+   be placed just under the circle. */
 .account-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
 }
 
-.account-area button {
-  padding: 6px 12px;
+.sign-in,
+.account-initial {
   border: none;
-  border-radius: 5px;
   background: var(--illinois-orange);
   color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sign-in {
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.account-initial {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.account-problem {
+  color: #ffd2b8;
+  font-size: 0.85em;
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: 240px;
+  padding: 12px;
+  border: 1px solid #d6dbe3;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  color: #1a1a1a;
+}
+
+.account-menu[hidden] {
+  display: none;
+}
+
+.account-menu p {
+  margin: 0 0 8px;
+}
+
+.account-menu .account-status {
+  color: #555555;
+  font-size: 0.85em;
+}
+
+.account-menu button {
+  padding: 6px 14px;
+  border: 1px solid var(--illinois-navy);
+  border-radius: 999px;
+  background: white;
+  color: var(--illinois-navy);
   font: inherit;
   cursor: pointer;
 }
