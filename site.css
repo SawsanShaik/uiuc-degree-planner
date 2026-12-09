@@ -7,8 +7,18 @@
 body {
   margin: 0;
   padding: 0 16px 16px;
-  background: white;
+  background: #eef2f7; /* A light grey-blue, so the white cards (semesters, Course Bank) stand out. */
   color: #1a1a1a;
+  font-family: "Source Sans 3", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.4;
+}
+
+/* Buttons, text boxes, and dropdowns use the page's font too, instead of the browser's own. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 nav {
@@ -22,10 +32,21 @@ nav {
   color: white;
 }
 
+/* The logo and "UIUC Planner" at the left of the nav bar; clicking them goes to the Main Page. */
 .site-name {
-  color: var(--illinois-orange);
-  font-weight: bold;
-  font-size: 1.1em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  font-weight: 700;
+  font-size: 1.15em;
+  text-decoration: none;
+}
+
+/* No underline under the logo, unlike the page links. */
+.site-name,
+.site-name:hover {
+  border-bottom-color: transparent;
 }
 
 nav a {
@@ -114,4 +135,34 @@ nav a[aria-current="page"] {
   color: var(--illinois-navy);
   font: inherit;
   cursor: pointer;
+}
+
+/* Plain buttons are pills: white with a navy outline. The main action in a spot adds pill-primary
+   and is orange. Special buttons (trash can, difficulty badges, ✕) don't use these. */
+.pill {
+  padding: 6px 16px;
+  border: 1px solid var(--illinois-navy);
+  border-radius: 999px;
+  background: white;
+  color: var(--illinois-navy);
+  cursor: pointer;
+}
+
+.pill:hover {
+  background: #eef1f6;
+}
+
+.pill-primary {
+  border-color: var(--illinois-orange);
+  background: var(--illinois-orange);
+  color: white;
+}
+
+.pill-primary:hover {
+  background: #e45504;
+}
+
+.pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

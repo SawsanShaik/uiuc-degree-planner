@@ -4,12 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AP Credits - UIUC Degree Planner</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="ap-credits.css">
   </head>
   <body>
     <nav>
-      <span class="site-name">UIUC Planner</span>
+      <a class="site-name" href="index.html"><img src="logo.svg" alt="" width="24" height="24">UIUC Planner</a>
       <a href="index.html">Main Page</a>
       <a href="four-year-tracker.html">4-Year Tracker</a>
       <a href="ap-credits.html" aria-current="page">AP Credits</a>
@@ -21,7 +25,7 @@
     </p>
     <p id="took-none-line">
       Didn't take any?
-      <button type="button" id="took-no-ap-exams">I didn't take any AP exams</button>
+      <button type="button" id="took-no-ap-exams" class="pill">I didn't take any AP exams</button>
     </p>
     <ul id="ap-exam-list" class="ap-exam-list"></ul>
     <p>
@@ -29,7 +33,7 @@
       <select id="ap-exam-picker"></select>
       <label for="ap-score-picker">Score:</label>
       <select id="ap-score-picker" disabled></select>
-      <button type="button" id="add-ap-exam">+ Add</button>
+      <button type="button" id="add-ap-exam" class="pill pill-primary">+ Add</button>
       <span id="ap-status" class="ap-status" aria-live="polite"></span>
     </p>
     <p class="hint">

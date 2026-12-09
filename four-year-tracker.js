@@ -219,9 +219,24 @@ function makeHint(text) {
 }
 
 // A course card: "CS 124 · 3 hours" (or "CS 425 · 3–4 hours") in bold, with the title underneath.
+// Which color a course card gets, by its subject: blue computing, green math and statistics,
+// amber sciences, purple engineering. Any other subject (ECON, PSYC) stays grey.
+const subjectKinds = {
+  CS: "computing", IS: "computing",
+  MATH: "math", STAT: "math",
+  PHYS: "science", CHEM: "science", MCB: "science", ATMS: "science",
+  ECE: "engineering", AE: "engineering", BIOE: "engineering", CEE: "engineering", IE: "engineering",
+  ME: "engineering", MSE: "engineering", NE: "engineering", NPRE: "engineering", SE: "engineering",
+  TAM: "engineering", ENG: "engineering",
+};
+
 function makeCourseItem(course) {
   const item = document.createElement("li");
   item.className = "course";
+  const kind = subjectKinds[course.id.split(" ")[0]];
+  if (kind) {
+    item.classList.add(`kind-${kind}`);
+  }
   item.draggable = true;
   item.dataset.courseId = course.id;
   const idAndHours = document.createElement("strong");
@@ -894,6 +909,7 @@ document.getElementById("clear-semesters").addEventListener("click", () => {
   clearStatus.textContent = `Moved ${where.length} ${where.length === 1 ? "course" : "courses"} back to the Course Bank. `;
   const undo = document.createElement("button");
   undo.type = "button";
+  undo.className = "pill";
   undo.textContent = "Undo";
   undo.addEventListener("click", () => {
     // Only courses still in the plan's bank go back (one removed or moved since stays where it is).
@@ -1072,6 +1088,21 @@ function showSemesterDifficulty(pill, points) {
   }
 }
 
+// The numbers in the navy band: hours in the plan's semesters ("64", or "64–67" when some courses
+// hours vary), how many semesters, and how many courses are missing a prerequisite.
+function showPlanStats(semesterHours) {
+  const shown = semesterHours.slice(0, semesterCount());
+  const minHours = shown.reduce((total, hours) => total + hours.min, 0);
+  const maxHours = shown.reduce((total, hours) => total + hours.max, 0);
+  document.getElementById("stat-hours").textContent = minHours === maxHours ? minHours : `${minHours}–${maxHours}`;
+  document.getElementById("stat-hours-label").textContent = maxHours === 1 ? "hour planned" : "hours planned";
+  document.getElementById("stat-semesters").textContent = semesterCount();
+  const warnings = document.querySelectorAll("#semesters .missing-prerequisite").length;
+  document.getElementById("stat-warnings").textContent = warnings;
+  document.getElementById("stat-warnings-label").textContent =
+    warnings === 1 ? "prerequisite warning" : "prerequisite warnings";
+}
+
 // Redraws the bank, every semester, and the search results from the open plan.
 function showPlan() {
   closeHoursInfo();
@@ -1111,6 +1142,7 @@ function showPlan() {
     }
   });
   planLengthPicker.value = String(currentPlan().years); // Plan options > Length shows this plan's length.
+  showPlanStats(semesterHours);
   // Only the columns with courses waiting in them are shown.
   for (const group of bankGroups) {
     bankColumns[group.key].hidden = bankLists[group.key].children.length === 0;
