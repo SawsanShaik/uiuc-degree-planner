@@ -18,11 +18,26 @@
     <div class="plan-bar">
       <label for="plan-picker">Plan:</label>
       <select id="plan-picker"></select>
-      <button type="button" id="rename-plan">Rename</button>
       <button type="button" id="new-plan">New plan</button>
       <label for="major-picker">Major:</label>
       <select id="major-picker"></select>
       <span id="save-status" class="save-status" aria-live="polite"></span>
+      <div class="plan-options">
+        <button type="button" id="plan-options-button" aria-expanded="false" aria-controls="plan-options-menu">Plan options ▾</button>
+        <div id="plan-options-menu" class="plan-options-menu" hidden>
+          <button type="button" id="rename-plan">Rename plan</button>
+          <button type="button" id="clear-semesters">Clear semesters</button>
+          <button type="button" id="clear-bank">Clear course bank</button>
+          <label class="menu-length">
+            Length:
+            <select id="plan-length">
+              <option value="3">3 years</option>
+              <option value="4">4 years</option>
+              <option value="5">5 years</option>
+            </select>
+          </label>
+        </div>
+      </div>
     </div>
     <form id="plan-name-form" class="plan-bar" hidden>
       <label id="plan-name-label" for="plan-name">Name (optional):</label>
@@ -35,7 +50,6 @@
       drag them between semesters, or back to the bank. Click a course to remove it.
     </p>
     <p>
-      <button type="button" id="clear-semesters">Clear semesters</button>
       <span id="clear-status" class="clear-status" aria-live="polite"></span>
       <button type="button" disabled>Add minor / double major</button>
       (coming soon)
@@ -45,7 +59,6 @@
       <div class="bank-heading">
         <h2>Course Bank</h2>
         <span id="bank-status" class="bank-status" aria-live="polite"></span>
-        <button type="button" id="clear-bank">Clear course bank</button>
         <button type="button" id="open-add-courses">+ Add courses</button>
       </div>
       <div id="bank-groups" class="bank-groups">

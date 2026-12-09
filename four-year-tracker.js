@@ -1,12 +1,22 @@
 // Lets a student plan their four years: pick CS required courses and technical electives
 // (from courses.js) in the "Add courses" box to put them in a plan's course bank, then drag
-// them into eight semesters.
+// them into semesters: 6, 8, or 10, for a plan 3, 4, or 5 years long.
 const semesterNames = [
   "Year 1 Fall", "Year 1 Spring",
   "Year 2 Fall", "Year 2 Spring",
   "Year 3 Fall", "Year 3 Spring",
   "Year 4 Fall", "Year 4 Spring",
+  "Year 5 Fall", "Year 5 Spring",
 ];
+
+// How many years a plan can be ("Plan options" > Length), and the length a plan starts with.
+const planLengths = [3, 4, 5];
+const defaultYears = 4;
+
+// How many semesters a plan has: two a year (Fall and Spring; no summers yet).
+function semesterCount(plan = currentPlan()) {
+  return plan.years * 2;
+}
 
 // The bank's columns, left to right: one per subject in courses.js (AE, BIOE, ..., TE) in
 // alphabetical order, then the CS technical electives (a CS student picks at least 6 of them).
@@ -85,12 +95,13 @@ function defaultCourseIds() {
 }
 
 // Keeps only saved placements that still make sense: a course in courses.js, in the bank or
-// in one of the semesters. A plan saved in an older format, without placements, starts empty.
-function cleanPlacements(placements) {
+// in one of the plan's semesterTotal semesters. A plan saved in an older format, without
+// placements, starts empty.
+function cleanPlacements(placements, semesterTotal) {
   const cleaned = {};
   for (const course of courses) {
     const place = placements?.[course.id];
-    const isSemester = Number.isInteger(place) && place >= 0 && place < semesterNames.length;
+    const isSemester = Number.isInteger(place) && place >= 0 && place < semesterTotal;
     if (place === "bank" || isSemester) {
       cleaned[course.id] = place;
     }
@@ -114,7 +125,7 @@ function saveCurrentPlan() {
 function createPlan(name) {
   const id = Math.max(0, ...savedPlans.plans.map((plan) => plan.id)) + 1;
   const majorId = savedPlans.plans.length > 0 ? currentPlan().majorId : defaultMajorId;
-  savedPlans.plans.push({ id, name: name || nextDefaultPlanName(savedPlans.plans), majorId, placements: {} });
+  savedPlans.plans.push({ id, name: name || nextDefaultPlanName(savedPlans.plans), majorId, years: defaultYears, placements: {} });
   savedPlans.currentPlanId = id;
   saveCurrentPlan();
 }
@@ -569,7 +580,7 @@ const semesterBoxes = semesterNames.map((name, index) => {
   box.append(heading, hours, difficulty, list);
   semestersArea.appendChild(box);
   makeDropZone(box, index);
-  return { hours, difficulty, list };
+  return { box, hours, difficulty, list };
 });
 
 makeDropZone(document.getElementById("course-bank"), "bank");
@@ -938,6 +949,66 @@ document.getElementById("confirm-clear-bank").addEventListener("click", () => {
 });
 
 document.getElementById("new-plan").addEventListener("click", () => showPlanNameForm(false));
+// "Plan options ▾" opens a small menu (Rename plan, Clear semesters, Clear course bank). Picking
+// an item, clicking anywhere else, or pressing Esc closes it.
+const planOptionsButton = document.getElementById("plan-options-button");
+const planOptionsMenu = document.getElementById("plan-options-menu");
+
+function setPlanOptionsOpen(open) {
+  planOptionsMenu.hidden = !open;
+  planOptionsButton.setAttribute("aria-expanded", String(open));
+}
+
+planOptionsButton.addEventListener("click", (event) => {
+  event.stopPropagation(); // Otherwise the "clicked somewhere else" listener below would close it right away.
+  setPlanOptionsOpen(planOptionsMenu.hidden);
+});
+// Picking one of the menu's buttons closes it; clicking the Length dropdown keeps it open.
+planOptionsMenu.addEventListener("click", (event) => {
+  if (event.target.closest("button")) {
+    setPlanOptionsOpen(false);
+  }
+});
+document.addEventListener("click", (event) => {
+  if (!planOptionsMenu.contains(event.target)) {
+    setPlanOptionsOpen(false);
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !planOptionsMenu.hidden) {
+    setPlanOptionsOpen(false);
+    planOptionsButton.focus();
+  }
+});
+
+// "Length: [4 years ▾]" in the Plan options menu. A shorter plan sends the courses in its
+// removed semesters back to the Course Bank, so nothing is lost.
+const planLengthPicker = document.getElementById("plan-length");
+
+function setPlanLength(years) {
+  const plan = currentPlan();
+  if (plan.years === years) {
+    return;
+  }
+  plan.years = years;
+  const moved = Object.keys(plan.placements)
+    .filter((courseId) => plan.placements[courseId] !== "bank" && plan.placements[courseId] >= semesterCount());
+  for (const courseId of moved) {
+    plan.placements[courseId] = "bank";
+  }
+  saveCurrentPlan();
+  showPlan();
+  clearStatus.textContent = `This plan is now ${years} years (${semesterCount()} semesters).`;
+  if (moved.length > 0) {
+    clearStatus.textContent += ` Moved ${courseCount(moved.length)} back to the Course Bank.`;
+  }
+}
+
+planLengthPicker.addEventListener("change", () => {
+  setPlanLength(Number(planLengthPicker.value));
+  setPlanOptionsOpen(false);
+});
+
 document.getElementById("rename-plan").addEventListener("click", () => showPlanNameForm(true));
 document.getElementById("cancel-plan-name").addEventListener("click", hidePlanNameForm);
 
@@ -1032,12 +1103,14 @@ function showPlan() {
   }
 
   semesterBoxes.forEach((box, index) => {
+    box.box.hidden = index >= semesterCount(); // Only the plan's own semesters show.
     box.hours.textContent = describeHours(semesterHours[index].min, semesterHours[index].max);
     showSemesterDifficulty(box.difficulty, semesterPoints[index]);
     if (box.list.children.length === 0) {
       box.list.appendChild(makeHint("Drop courses here"));
     }
   });
+  planLengthPicker.value = String(currentPlan().years); // Plan options > Length shows this plan's length.
   // Only the columns with courses waiting in them are shown.
   for (const group of bankGroups) {
     bankColumns[group.key].hidden = bankLists[group.key].children.length === 0;
@@ -1065,13 +1138,18 @@ window.addEventListener("pageshow", (event) => {
 // or start a first plan if there are none.
 savedPlans.plans = savedPlans.plans
   .filter((plan) => Number.isInteger(plan?.id))
-  .map((plan) => ({
-    id: plan.id,
-    name: typeof plan.name === "string" && plan.name.trim() ? plan.name : "Untitled plan",
-    majorId: majors.some((major) => major.id === plan.majorId) ? plan.majorId : defaultMajorId,
-    placements: cleanPlacements(plan.placements),
-    savedAt: plan.savedAt,
-  }));
+  .map((plan) => {
+    // Plans saved before Length existed are 4 years long.
+    const years = planLengths.includes(plan.years) ? plan.years : defaultYears;
+    return {
+      id: plan.id,
+      name: typeof plan.name === "string" && plan.name.trim() ? plan.name : "Untitled plan",
+      majorId: majors.some((major) => major.id === plan.majorId) ? plan.majorId : defaultMajorId,
+      years,
+      placements: cleanPlacements(plan.placements, years * 2),
+      savedAt: plan.savedAt,
+    };
+  });
 if (savedPlans.plans.length === 0) {
   createPlan("");
 } else {
