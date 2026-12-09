@@ -898,6 +898,27 @@ document.getElementById("clear-semesters").addEventListener("click", () => {
   clearStatus.appendChild(undo);
 });
 
+// "Clear course bank": after an "Are you sure?" pop-up, takes every course waiting in the Course
+// Bank out of the plan. Courses in semesters stay. They can be added back with "+ Add courses".
+document.getElementById("clear-bank").addEventListener("click", () => {
+  const plan = currentPlan();
+  const bankCourseIds = Object.keys(plan.placements).filter((courseId) => plan.placements[courseId] === "bank");
+  if (bankCourseIds.length === 0) {
+    bankStatus.textContent = "The Course Bank is already empty.";
+    return;
+  }
+  const count = `${bankCourseIds.length} ${bankCourseIds.length === 1 ? "course" : "courses"}`;
+  if (!window.confirm(`Remove ${count} from the Course Bank? Courses in semesters stay.`)) {
+    return;
+  }
+  for (const courseId of bankCourseIds) {
+    delete plan.placements[courseId];
+  }
+  saveCurrentPlan();
+  showPlan();
+  bankStatus.textContent = `Removed ${count} from the Course Bank.`;
+});
+
 document.getElementById("new-plan").addEventListener("click", () => showPlanNameForm(false));
 document.getElementById("rename-plan").addEventListener("click", () => showPlanNameForm(true));
 document.getElementById("cancel-plan-name").addEventListener("click", hidePlanNameForm);
