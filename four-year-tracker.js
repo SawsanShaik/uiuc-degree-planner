@@ -898,25 +898,43 @@ document.getElementById("clear-semesters").addEventListener("click", () => {
   clearStatus.appendChild(undo);
 });
 
-// "Clear course bank": after an "Are you sure?" pop-up, takes every course waiting in the Course
-// Bank out of the plan. Courses in semesters stay. They can be added back with "+ Add courses".
+// "Clear course bank": after an "Are you sure?" box, takes every course waiting in the Course Bank
+// out of the plan. Courses in semesters stay. They can be added back with "+ Add courses".
+const clearBankDialog = document.getElementById("clear-bank-dialog");
+
+// The open plan's courses that are in the bank, not in a semester.
+function bankCourseIdsInPlan() {
+  const placements = currentPlan().placements;
+  return Object.keys(placements).filter((courseId) => placements[courseId] === "bank");
+}
+
+// "1 course", "2 courses".
+function courseCount(number) {
+  return `${number} ${number === 1 ? "course" : "courses"}`;
+}
+
 document.getElementById("clear-bank").addEventListener("click", () => {
-  const plan = currentPlan();
-  const bankCourseIds = Object.keys(plan.placements).filter((courseId) => plan.placements[courseId] === "bank");
-  if (bankCourseIds.length === 0) {
+  const count = bankCourseIdsInPlan().length;
+  if (count === 0) {
     bankStatus.textContent = "The Course Bank is already empty.";
     return;
   }
-  const count = `${bankCourseIds.length} ${bankCourseIds.length === 1 ? "course" : "courses"}`;
-  if (!window.confirm(`Remove ${count} from the Course Bank? Courses in semesters stay.`)) {
-    return;
-  }
+  document.getElementById("clear-bank-question").textContent =
+    `Remove ${courseCount(count)}? Courses in semesters stay.`;
+  clearBankDialog.showModal();
+});
+
+document.getElementById("cancel-clear-bank").addEventListener("click", () => clearBankDialog.close());
+
+document.getElementById("confirm-clear-bank").addEventListener("click", () => {
+  const bankCourseIds = bankCourseIdsInPlan();
   for (const courseId of bankCourseIds) {
-    delete plan.placements[courseId];
+    delete currentPlan().placements[courseId];
   }
   saveCurrentPlan();
   showPlan();
-  bankStatus.textContent = `Removed ${count} from the Course Bank.`;
+  bankStatus.textContent = `Removed ${courseCount(bankCourseIds.length)} from the Course Bank.`;
+  clearBankDialog.close();
 });
 
 document.getElementById("new-plan").addEventListener("click", () => showPlanNameForm(false));
