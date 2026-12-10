@@ -92,9 +92,12 @@
         <label for="course-search">Search by course number or title:</label>
         <input id="course-search" type="search" autocomplete="off" placeholder="Like 425 or database">
         <ul id="search-matches" class="search-matches" aria-label="Matching courses"></ul>
-        <p>
+        <p id="default-courses-row">
           Or start with your major's sample sequence:
           <button type="button" id="select-default-courses" class="pill">Select all default CS courses</button>
+        </p>
+        <p id="undecided-hint" class="hint" hidden>
+          Undecided has no sample sequence. Search above to add courses, or pick a major.
         </p>
       </div>
     </dialog>

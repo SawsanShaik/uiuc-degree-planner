@@ -84,6 +84,9 @@ function addPrerequisiteWarnings(card, course, semester) {
 // A plan saved before plans had a major, or with a major that no longer exists, is Computer Science.
 const defaultMajorId = "computer-science";
 
+// A new visitor's first plan assumes no major; later new plans copy the open plan's major.
+const firstPlanMajorId = "undecided";
+
 function currentMajor() {
   return majors.find((major) => major.id === currentPlan().majorId);
 }
@@ -124,7 +127,7 @@ function saveCurrentPlan() {
 // Starts a new, empty plan and opens it. A blank name becomes "Plan 1", "Plan 2", ...
 function createPlan(name) {
   const id = Math.max(0, ...savedPlans.plans.map((plan) => plan.id)) + 1;
-  const majorId = savedPlans.plans.length > 0 ? currentPlan().majorId : defaultMajorId;
+  const majorId = savedPlans.plans.length > 0 ? currentPlan().majorId : firstPlanMajorId;
   savedPlans.plans.push({ id, name: name || nextDefaultPlanName(savedPlans.plans), majorId, years: defaultYears, placements: {} });
   savedPlans.currentPlanId = id;
   saveCurrentPlan();
@@ -227,7 +230,7 @@ const subjectKinds = {
   PHYS: "science", CHEM: "science", MCB: "science", ATMS: "science",
   ECE: "engineering", AE: "engineering", BIOE: "engineering", CEE: "engineering", IE: "engineering",
   ME: "engineering", MSE: "engineering", NE: "engineering", NPRE: "engineering", SE: "engineering",
-  TAM: "engineering", ENG: "engineering",
+  TAM: "engineering", ENG: "engineering", CHBE: "engineering",
 };
 
 function makeCourseItem(course) {
@@ -867,6 +870,10 @@ function showPlanBar() {
   planPicker.value = savedPlans.currentPlanId;
   majorPicker.value = currentPlan().majorId;
   selectDefaultButton.textContent = `Select all default ${currentMajor().name} courses`;
+  // A major with no sample sequence (Undecided) gets a hint instead of the button.
+  const hasSampleSequence = currentMajor().semesters.length > 0;
+  document.getElementById("default-courses-row").hidden = !hasSampleSequence;
+  document.getElementById("undecided-hint").hidden = hasSampleSequence;
 
   const savedAt = new Date(currentPlan().savedAt);
   if (!lastSaveWorked) {

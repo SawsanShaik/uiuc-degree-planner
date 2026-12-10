@@ -1,10 +1,16 @@
-// Each Grainger College of Engineering major and its sample sequence: the courses the 2026-2027
+// Each Grainger College of Engineering major (plus Chemical Engineering) and its sample sequence: the courses the 2026-2027
 // UIUC catalog names for each of the 8 semesters. A list like ["MATH 221", "MATH 220"] means any one of them.
 // Elective and general education slots are left out. The catalog blocks scripts, so this was copied
 // from each major's "Sample Sequence" tab, e.g.
 // https://catalog.illinois.edu/undergraduate/engineering/computer-engineering-bs/
 // Check it against the new catalog each year.
 const majors = [
+  // For students who haven't picked a major yet: no sample sequence, so courses are added by search.
+  {
+    id: "undecided",
+    name: "Undecided",
+    semesters: [],
+  },
   {
     id: "aerospace-engineering",
     name: "Aerospace Engineering",
@@ -31,6 +37,22 @@ const majors = [
       ["BIOE 310", "BIOE 360", "BIOE 414", "BIOE 415"],
       ["BIOE 400"],
       ["BIOE 400", "BIOE 420"],
+    ],
+  },
+  // In LAS (the School of Chemical Sciences), not Grainger, but its students take ENG 100 too.
+  // https://catalog.illinois.edu/undergraduate/las/chemical-engineering-bs/
+  {
+    id: "chemical-engineering",
+    name: "Chemical Engineering",
+    semesters: [
+      ["ENG 100", "CHEM 202", "CHEM 203", ["MATH 221", "MATH 220"]],
+      ["CHBE 121", "CHEM 204", "CHEM 205", "MATH 231", "PHYS 211"],
+      ["CHBE 221", "MATH 241", "PHYS 212", "CHEM 236", "CHEM 237"],
+      ["CHBE 321", ["MATH 285", "MATH 441"], ["MATH 257", "MATH 415"], "CS 101", "PHYS 214"],
+      ["CHBE 421", "CHEM 315", ["CHBE 411", "IE 300", "STAT 400"], "CHEM 420", "CHEM 442"],
+      ["CHBE 422", "CHBE 424", ["CHEM 436", "MCB 450"]],
+      ["CHBE 430", "CHBE 440"],
+      ["CHBE 431"],
     ],
   },
   {

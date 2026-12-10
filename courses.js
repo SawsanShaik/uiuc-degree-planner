@@ -709,6 +709,175 @@ const courses = [
     "prerequisiteText": ""
   },
   {
+    "id": "CHBE 121",
+    "title": "CHBE Profession",
+    "creditHours": 1,
+    "maxCreditHours": 1,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Spring 2026",
+      "Spring 2025"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHEM 102 or CHEM 202."
+  },
+  {
+    "id": "CHBE 221",
+    "title": "Principles of CHE",
+    "creditHours": 3,
+    "maxCreditHours": 3,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHEM 104 or CHEM 204; credit or concurrent registration in CS 101."
+  },
+  {
+    "id": "CHBE 321",
+    "title": "Thermodynamics",
+    "creditHours": 4,
+    "maxCreditHours": 4,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHBE 221 and MATH 241."
+  },
+  {
+    "id": "CHBE 411",
+    "title": "Probability and Statistics for ChBE",
+    "creditHours": 3,
+    "maxCreditHours": 3,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "MATH 231."
+  },
+  {
+    "id": "CHBE 421",
+    "title": "Momentum and Heat Transfer",
+    "creditHours": 4,
+    "maxCreditHours": 4,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHBE 221 and MATH 241."
+  },
+  {
+    "id": "CHBE 422",
+    "title": "Mass Transfer Operations",
+    "creditHours": 4,
+    "maxCreditHours": 4,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHBE 321 and CHBE 421."
+  },
+  {
+    "id": "CHBE 424",
+    "title": "Chemical Reaction Engineering",
+    "creditHours": 3,
+    "maxCreditHours": 3,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "Credit or registration in CHBE 422."
+  },
+  {
+    "id": "CHBE 430",
+    "title": "Unit Operations Laboratory",
+    "creditHours": 4,
+    "maxCreditHours": 4,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHBE 422; credit or concurrent registration in CHBE 424; senior standing in Chemical and Biomolecular Engineering."
+  },
+  {
+    "id": "CHBE 431",
+    "title": "Process Design",
+    "creditHours": 4,
+    "maxCreditHours": 4,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [
+      "Advanced Composition"
+    ],
+    "prerequisiteText": "CHBE 422 and CHBE 424. Restricted to Senior Chemical Engineering Majors and Senior Chemical Engineering + Data Science Majors."
+  },
+  {
+    "id": "CHBE 440",
+    "title": "Process Control and Dynamics",
+    "creditHours": 3,
+    "maxCreditHours": 3,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHBE 421; MATH 285; CS 101. Restricted to students with senior standing in Chemical and Biomolecular Engineering."
+  },
+  {
     "id": "CHEM 102",
     "title": "General Chemistry I",
     "creditHours": 3,
@@ -785,6 +954,66 @@ const courses = [
     "prerequisiteText": "CHEM 102 and CHEM 103. Credit or concurrent registration in CHEM 104 is required."
   },
   {
+    "id": "CHEM 202",
+    "title": "Accelerated Chemistry I",
+    "creditHours": 3,
+    "maxCreditHours": 3,
+    "requirement": "required",
+    "termsOffered": [
+      "Fall 2026",
+      "Fall 2025",
+      "Fall 2024"
+    ],
+    "genEds": [
+      "Nat Sci & Tech - Phys Sciences"
+    ],
+    "prerequisiteText": "Credit or concurrent registration in MATH 220 or MATH 221; concurrent registration in CHEM 203."
+  },
+  {
+    "id": "CHEM 203",
+    "title": "Accelerated Chemistry Lab I",
+    "creditHours": 2,
+    "maxCreditHours": 2,
+    "requirement": "required",
+    "termsOffered": [
+      "Fall 2026",
+      "Fall 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "Concurrent registration or credit in CHEM 202 or consent of instructor."
+  },
+  {
+    "id": "CHEM 204",
+    "title": "Accelerated Chemistry II",
+    "creditHours": 3,
+    "maxCreditHours": 3,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Spring 2026",
+      "Spring 2025"
+    ],
+    "genEds": [
+      "Nat Sci & Tech - Phys Sciences"
+    ],
+    "prerequisiteText": "CHEM 202 and/or CHEM 203 and concurrent registration in CHEM 205, or consent of instructor."
+  },
+  {
+    "id": "CHEM 205",
+    "title": "Accelerated Chemistry Lab II",
+    "creditHours": 2,
+    "maxCreditHours": 2,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Spring 2026",
+      "Spring 2025"
+    ],
+    "genEds": [],
+    "prerequisiteText": "Concurrent registration in CHEM 204 or consent of department."
+  },
+  {
     "id": "CHEM 232",
     "title": "Elementary Organic Chemistry I",
     "creditHours": 3,
@@ -802,6 +1031,107 @@ const courses = [
     ],
     "genEds": [],
     "prerequisiteText": "CHEM 104 and CHEM 105, or CHEM 204."
+  },
+  {
+    "id": "CHEM 236",
+    "title": "Fundamental Organic Chem I",
+    "creditHours": 4,
+    "maxCreditHours": 4,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "Completion of CHEM 104 with a B- or higher, or completion of CHEM 204, or completion of CHEM 222 and CHEM 223."
+  },
+  {
+    "id": "CHEM 237",
+    "title": "Structure and Synthesis",
+    "creditHours": 2,
+    "maxCreditHours": 2,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "Credit or concurrent registration in CHEM 236."
+  },
+  {
+    "id": "CHEM 315",
+    "title": "Instrumental Chem Systems Lab",
+    "creditHours": 2,
+    "maxCreditHours": 2,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "Either CHEM 237 or both CHEM 223 and CHEM 233."
+  },
+  {
+    "id": "CHEM 420",
+    "title": "Instrumental Characterization",
+    "creditHours": 2,
+    "maxCreditHours": 2,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHEM 440; or credit or concurrent registration in CHEM 442; or consent of the instructor."
+  },
+  {
+    "id": "CHEM 436",
+    "title": "Fundamental Organic Chem II",
+    "creditHours": 3,
+    "maxCreditHours": 3,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Spring 2026",
+      "Spring 2025"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHEM 236 and CHEM 237; or CHEM 232 and CHEM 233 with consent of instructor."
+  },
+  {
+    "id": "CHEM 442",
+    "title": "Physical Chemistry I",
+    "creditHours": 4,
+    "maxCreditHours": 4,
+    "requirement": "required",
+    "termsOffered": [
+      "Spring 2027",
+      "Fall 2026",
+      "Summer 2026",
+      "Spring 2026",
+      "Fall 2025",
+      "Summer 2025",
+      "Spring 2025",
+      "Fall 2024"
+    ],
+    "genEds": [],
+    "prerequisiteText": "CHEM 204 or CHEM 222; MATH 225, MATH 257, or MATH 415, and a minimal knowledge of differential equations, or equivalent; and PHYS 211, PHYS 212, and PHYS 214 or equivalent."
   },
   {
     "id": "CS 100",
@@ -3473,7 +3803,7 @@ const courses = [
     "title": "Applied Linear Algebra",
     "creditHours": 3,
     "maxCreditHours": 4,
-    "requirement": "other",
+    "requirement": "required",
     "termsOffered": [
       "Spring 2027",
       "Fall 2026",
@@ -4303,7 +4633,7 @@ const courses = [
     "genEds": [
       "Advanced Composition"
     ],
-    "prerequisiteText": "Concurrent enrollment in no more than two required ME courses; completion of all required courses for ME students. Concurrent enrollment in no more than two required TAM courses; completion of all required courses for EM students. Departmental approval required. Restricted to students in the Mechanical Sci & Engineering department. Restricted to students with Senior class standing."
+    "prerequisiteText": "One of the following options: Option 1: (ME 330; ME 320 or ME 360; credit or concurrent registration in ME 371, ME 320, and ME 360) or Option 2: (TAM 195; TAM 252; TAM 270; TAM 324; TAM 335; ME 200). Restricted to students with Senior class standing in the MechSE department."
   },
   {
     "id": "MSE 182",
